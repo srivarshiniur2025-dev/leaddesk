@@ -1,0 +1,311 @@
+{
+  "project": "LeadDesk",
+  "page": {
+    "name": "Operations Health & Remaining Limitations",
+    "route": "/admin/operations",
+    "purpose": "A premium, executive-grade operations page that presents automation health, deployment readiness, known limitations, and recommended actions in a clear and trustworthy way.",
+    "design_direction": {
+      "style": "quiet luxury SaaS dashboard",
+      "visual_character": [
+        "high-end enterprise software",
+        "editorial typography",
+        "precise spacing",
+        "subtle depth",
+        "restrained use of colour",
+        "calm and confident rather than flashy"
+      ],
+      "avoid": [
+        "generic admin dashboard templates",
+        "bright gradients",
+        "excessive glassmorphism",
+        "oversized rounded cards",
+        "emoji icons",
+        "dense tables with tiny text",
+        "fake success states"
+      ]
+    },
+    "canvas": {
+      "background": "#F5F4F0",
+      "content_background": "#FFFFFF",
+      "max_width": "1440px",
+      "desktop_layout": "240px fixed sidebar + flexible content area",
+      "mobile_layout": "collapsible sidebar and single-column content",
+      "spacing_scale": "8px",
+      "corner_radius": {
+        "small": "8px",
+        "medium": "12px",
+        "large": "16px"
+      },
+      "borders": "1px solid #E7E5E0",
+      "shadows": "very subtle, low-opacity shadows only"
+    },
+    "colour_palette": {
+      "ink": "#171A1F",
+      "secondary_text": "#777B80",
+      "muted_text": "#9A9DA1",
+      "canvas": "#F5F4F0",
+      "surface": "#FFFFFF",
+      "surface_alt": "#F8F8F6",
+      "border": "#E7E5E0",
+      "accent": "#183C3A",
+      "accent_hover": "#102D2B",
+      "success": "#287A58",
+      "success_background": "#EAF4EE",
+      "warning": "#A86C22",
+      "warning_background": "#FBF2E5",
+      "danger": "#A8443D",
+      "danger_background": "#F8ECEA",
+      "info": "#456A8A",
+      "info_background": "#EDF2F6"
+    },
+    "typography": {
+      "font_family": "Inter, Geist, or another clean modern sans-serif",
+      "display": "32px, weight 600, tight letter spacing",
+      "section_heading": "18px, weight 600",
+      "body": "14px to 15px, line height 1.6",
+      "metadata": "12px, medium weight",
+      "numbers": "large, tabular numerals"
+    },
+    "navigation": {
+      "sidebar": {
+        "brand": "LeadDesk",
+        "brand_treatment": "small custom monogram mark and wordmark",
+        "groups": [
+          {
+            "label": "WORKSPACE",
+            "items": [
+              {
+                "label": "Overview",
+                "icon": "layout-dashboard",
+                "route": "/admin"
+              },
+              {
+                "label": "Leads",
+                "icon": "users",
+                "route": "/admin/leads"
+              }
+            ]
+          },
+          {
+            "label": "SYSTEM",
+            "items": [
+              {
+                "label": "Automations",
+                "icon": "workflow",
+                "route": "/admin/automations"
+              },
+              {
+                "label": "Operations",
+                "icon": "activity",
+                "route": "/admin/operations",
+                "active": true
+              },
+              {
+                "label": "Settings",
+                "icon": "settings",
+                "route": "/admin/settings"
+              }
+            ]
+          }
+        ],
+        "footer": "Signed-in admin identity and secure logout"
+      },
+      "topbar": {
+        "left": "Breadcrumb: Admin / Operations",
+        "right": [
+          "Environment label: Production, Staging, or Local",
+          "Last refreshed timestamp",
+          "Refresh action",
+          "Admin avatar/menu"
+        ]
+      }
+    },
+    "content": {
+      "eyebrow": "SYSTEM / OPERATIONS",
+      "title": "Operations health",
+      "subtitle": "Monitor LeadDesk automations, delivery reliability, and deployment readiness.",
+      "primary_action": {
+        "label": "Run health check",
+        "style": "dark filled button",
+        "behaviour": "Run only safe read-only checks and show the actual result. Never simulate a successful check."
+      },
+      "summary_cards": [
+        {
+          "title": "Deployment",
+          "value": "Not verified",
+          "status": "warning",
+          "detail": "Cron schedules have not yet been confirmed on the deployed environment.",
+          "icon": "cloud"
+        },
+        {
+          "title": "Webhook delivery",
+          "value": "At-least-once",
+          "status": "info",
+          "detail": "Receivers should deduplicate events using eventId.",
+          "icon": "webhook"
+        },
+        {
+          "title": "Daily summary",
+          "value": "Logs only",
+          "status": "warning",
+          "detail": "Summary is generated and logged; email delivery is not configured.",
+          "icon": "chart-no-axes-column"
+        },
+        {
+          "title": "Database",
+          "value": "Replica set required",
+          "status": "warning",
+          "detail": "Transactions require a replica-set deployment.",
+          "icon": "database"
+        }
+      ],
+      "sections": [
+        {
+          "id": "automation-status",
+          "title": "Automation status",
+          "description": "A concise view of the scheduled and event-driven jobs.",
+          "layout": "two-column cards",
+          "items": [
+            {
+              "name": "Daily lead summary",
+              "trigger": "Daily at 18:30 Asia/Kolkata",
+              "current_state": "Configured, not yet verified in production",
+              "last_run": "Show actual timestamp or 'No verified run yet'",
+              "next_run": "Show scheduler-provided time or 'Not available'",
+              "status": "warning"
+            },
+            {
+              "name": "Qualified lead webhook",
+              "trigger": "When a lead transitions to qualified",
+              "current_state": "Durable outbox with retry processing",
+              "last_run": "Show actual delivery timestamp or 'No delivery recorded'",
+              "status": "info"
+            }
+          ]
+        },
+        {
+          "id": "remaining-limitations",
+          "title": "Remaining limitations",
+          "description": "Known constraints that require attention before the system can be considered production-ready.",
+          "layout": "editorial issue list",
+          "design": "Each issue is a spacious horizontal row with a severity marker, title, short explanation, impact, and a clear next action. Expandable details may reveal technical context.",
+          "items": [
+            {
+              "id": "cron-verification",
+              "title": "Schedules not verified in production",
+              "severity": "high",
+              "description": "The Vercel schedules have not yet been deployed and observed running.",
+              "impact": "Scheduled automation cannot be considered operational until a real run is confirmed.",
+              "recommended_action": "Deploy the configuration, trigger or wait for a scheduled run, and verify execution logs."
+            },
+            {
+              "id": "hobby-schedule-limits",
+              "title": "Free-plan scheduling constraints",
+              "severity": "high",
+              "description": "The current Hobby scheduling restrictions may not support the desired 15-minute retry cadence.",
+              "impact": "Webhook retries may be delayed if they depend on an unsupported schedule.",
+              "recommended_action": "Use a compatible external scheduler or queue, or select a plan that supports the required cadence."
+            },
+            {
+              "id": "webhook-duplicates",
+              "title": "Webhook delivery can repeat",
+              "severity": "medium",
+              "description": "Delivery is at-least-once, so a receiver may receive the same event more than once.",
+              "impact": "A receiver that does not deduplicate could process an event repeatedly.",
+              "recommended_action": "Include a stable eventId and require receiver-side idempotency."
+            },
+            {
+              "id": "job-management",
+              "title": "No dedicated job management screen",
+              "severity": "medium",
+              "description": "Failed jobs can currently be inspected and retried through the JSON API.",
+              "impact": "Non-technical admins have limited visibility and control.",
+              "recommended_action": "Consider a protected admin interface for viewing and retrying failed jobs."
+            },
+            {
+              "id": "summary-delivery",
+              "title": "Daily summary is logs-only",
+              "severity": "low",
+              "description": "The daily summary is written to application logs and is not emailed.",
+              "impact": "Staff must inspect logs or another connected reporting surface to see the summary.",
+              "recommended_action": "Add an approved notification destination if email or chat delivery is required."
+            },
+            {
+              "id": "status-semantics",
+              "title": "Status counts reflect current status",
+              "severity": "medium",
+              "description": "The summary counts each lead's status when the endpoint runs, rather than reconstructing its status at the end of the reporting day.",
+              "impact": "Counts can differ from a historical end-of-day snapshot.",
+              "recommended_action": "Keep the current definition explicit or introduce status-history-based reporting."
+            },
+            {
+              "id": "mongo-replica",
+              "title": "Transactions require a replica set",
+              "severity": "high",
+              "description": "MongoDB transactions require a replica-set or sharded deployment; a standalone server is insufficient.",
+              "impact": "Transaction-dependent flows may fail in an unsupported local database setup.",
+              "recommended_action": "Verify against MongoDB Atlas or a local replica-set test environment."
+            },
+            {
+              "id": "git-state",
+              "title": "Changes not committed",
+              "severity": "high",
+              "description": "The current implementation has not yet been committed to Git.",
+              "impact": "There is no recorded version of the current work to review or submit.",
+              "recommended_action": "Review changes, check for secrets, commit, and push to the intended repository."
+            }
+          ]
+        },
+        {
+          "id": "readiness",
+          "title": "Release readiness",
+          "description": "Use evidence-based states only.",
+          "layout": "checklist with progress",
+          "items": [
+            "Application deployed",
+            "Admin login verified",
+            "Lead submission verified",
+            "Duplicate detection verified",
+            "Rate limiting verified",
+            "CSV export verified",
+            "Webhook delivery and retry verified",
+            "Daily cron run verified",
+            "Automated test suite passed",
+            "Git changes committed and pushed"
+          ],
+          "state_rules": "Each item must be marked verified only after an actual check. Support Not checked, In progress, Verified, and Blocked states."
+        }
+      ],
+      "footer_note": "Last updated timestamp, environment, and a note that operational status is based on recorded checks rather than assumptions."
+    },
+    "interaction": {
+      "refresh": "Refresh real status data from protected APIs.",
+      "expand_limitation": "Reveal technical details, impact, and recommended action.",
+      "filter": "Filter limitations by severity or status.",
+      "health_check": "Run safe read-only checks and display real outcomes.",
+      "responsive": "Cards stack on mobile; issue rows become compact cards."
+    },
+    "motion": {
+      "style": "subtle and purposeful",
+      "page_load": "Short fade and 8px upward movement",
+      "hover": "Small border and surface change",
+      "duration_ms": 160,
+      "avoid": "Continuous decorative animation and bouncing elements"
+    },
+    "accessibility": {
+      "contrast": "WCAG AA target",
+      "keyboard": "All actions keyboard accessible",
+      "status": "Never rely on colour alone; include text labels and icons",
+      "focus": "Visible focus ring",
+      "reduced_motion": "Respect prefers-reduced-motion"
+    },
+    "content_rules": [
+      "Do not fabricate uptime, run history, delivery counts, or successful checks.",
+      "Keep the screenshot's seven operational limitations represented, and include the uncommitted Git state as an additional release-readiness item.",
+      "Use precise, calm language and short explanations.",
+      "Separate implemented, tested, and deployed states.",
+      "Do not show secrets, webhook URLs, or cron tokens.",
+      "Show a clear next action for every high-severity limitation."
+    ]
+  }
+}

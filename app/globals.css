@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f4f0;
+  --foreground: #171a1f;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -10,17 +11,51 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Operations page palette (leaddesk_operations_page_design.json). */
+  --color-ops-ink: #171a1f;
+  --color-ops-secondary: #777b80;
+  --color-ops-muted: #9a9da1;
+  --color-ops-canvas: #f5f4f0;
+  --color-ops-surface: #ffffff;
+  --color-ops-alt: #f8f8f6;
+  --color-ops-line: #e7e5e0;
+  --color-ops-accent: #183c3a;
+  --color-ops-accent-hover: #102d2b;
+  --color-ops-success: #287a58;
+  --color-ops-success-bg: #eaf4ee;
+  --color-ops-warning: #a86c22;
+  --color-ops-warning-bg: #fbf2e5;
+  --color-ops-danger: #a8443d;
+  --color-ops-danger-bg: #f8ecea;
+  --color-ops-info: #456a8a;
+  --color-ops-info-bg: #edf2f6;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes ops-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page-load entrance for the Operations page; skipped when the user prefers reduced motion. */
+.ops-enter {
+  animation: ops-enter 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-enter {
+    animation: none;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }

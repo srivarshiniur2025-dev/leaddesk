@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "daily-lead-summary": {
+      "schedule": "30 18 * * *",
+      "timezone": "Asia/Kolkata",
+      "path": "/api/cron/daily",
+      "requestMethod": "GET"
+    },
+    "webhook-deliveries": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/webhooks",
+      "requestMethod": "GET"
+    }
+  }
+}
