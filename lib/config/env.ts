@@ -95,7 +95,17 @@ export interface ClientIpConfig {
 }
 
 function parseEnv<T extends z.ZodType>(schema: T, group: string): z.infer<T> {
-  const result = schema.safeParse(process.env);
+  const env =
+    group === "rate limiting"
+      ? {
+          ...process.env,
+          UPSTASH_REDIS_REST_URL:
+            process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL,
+          UPSTASH_REDIS_REST_TOKEN:
+            process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN,
+        }
+      : process.env;
+  const result = schema.safeParse(env);
 
   if (!result.success) {
     // Only field names and rule messages are reported, never the values themselves.
