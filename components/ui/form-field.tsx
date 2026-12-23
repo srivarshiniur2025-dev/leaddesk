@@ -17,6 +17,7 @@ interface FormFieldProps {
   hint?: string;
   error?: string;
   className?: string;
+  layout?: "stacked" | "inline";
   children: (controlProps: FieldControlProps) => ReactNode;
 }
 
@@ -32,6 +33,7 @@ export function FormField({
   hint,
   error,
   className,
+  layout = "stacked",
   children,
 }: FormFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
@@ -39,17 +41,28 @@ export function FormField({
   const describedBy = cn(hintId, errorId) || undefined;
 
   return (
-    <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium text-ops-ink">
+    <div
+      className={cn(
+        layout === "inline" && "md:grid md:grid-cols-[148px_minmax(0,1fr)] md:items-start md:gap-x-4",
+        className,
+      )}
+    >
+      <label
+        htmlFor={id}
+        className={cn(
+          "block text-[13px] font-medium text-ops-ink",
+          layout === "inline" && "md:pt-2.5",
+        )}
+      >
         {label}
         {required && (
-          <span aria-hidden="true" className="ml-0.5 text-ops-danger">
+          <span aria-hidden="true" className="ml-0.5 text-[#e879f9]">
             *
           </span>
         )}
       </label>
 
-      <div className="mt-1.5">
+      <div className={cn(layout === "inline" ? "mt-1.5 md:mt-0" : "mt-1.5")}>
         {children({
           id,
           required,
@@ -59,7 +72,13 @@ export function FormField({
       </div>
 
       {hint && (
-        <p id={hintId} className="mt-1.5 text-sm text-ops-secondary">
+        <p
+          id={hintId}
+          className={cn(
+            "mt-1.5 text-xs text-ops-secondary",
+            layout === "inline" && "md:col-start-2",
+          )}
+        >
           {hint}
         </p>
       )}
@@ -67,7 +86,10 @@ export function FormField({
       {error && (
         <p
           id={errorId}
-          className="mt-1.5 flex items-start gap-1.5 text-sm text-ops-danger"
+          className={cn(
+            "mt-1.5 flex items-start gap-1.5 text-xs text-ops-danger",
+            layout === "inline" && "md:col-start-2",
+          )}
         >
           <ExclamationCircleIcon className="mt-px size-4 shrink-0" />
           <span>{error}</span>

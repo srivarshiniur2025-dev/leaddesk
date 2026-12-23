@@ -1,0 +1,211 @@
+{
+  "meta": {
+    "name": "Nebula Glass",
+    "version": "1.0.0",
+    "description": "Dark-first SaaS design system: deep navy surfaces, violet-to-cyan gradients, translucent glass panels, neon edge glow and 3D crystalline hero art.",
+    "keywords": ["dark mode", "glassmorphism", "neon gradient", "aurora", "data-dense", "futuristic but calm"],
+    "accuracy": "Colors were sampled or estimated from raster mockups. Sizes are estimated and normalized to a 1440x900 desktop viewport. Fonts, motion, interaction states and responsive rules are inferred, since static images cannot show them."
+  },
+
+  "aiInstructions": [
+    "Treat this file as the source of truth. Use tokens; do not introduce new hex values, radii or shadows.",
+    "Define tokens as CSS variables (or Tailwind theme values) first, then build primitives, then compositions, then pages.",
+    "Use placeholder content in [brackets]. Do not invent a brand name or realistic personal data.",
+    "Glow and gradients mark hierarchy: primary action, active navigation, hero and key metrics. Everything else stays quiet.",
+    "Build text, controls, tables and charts in HTML/CSS/SVG. Never bake them into images.",
+    "Where this file is silent, choose the calmer and more consistent option."
+  ],
+
+  "principles": {
+    "depth": "Four layers, back to front: navy canvas, ambient light (blurred blobs, waves, particles), glass surfaces, content.",
+    "light": "Light comes from the edges: 1px luminous borders, faint top highlight, soft colored outer glow.",
+    "color": "Cool spectrum only for brand (violet, indigo, blue, cyan, a little magenta). Green, amber and red are reserved for meaning.",
+    "density": "Compact and information rich, with consistent gaps and clear section titles.",
+    "shape": "Rounded everywhere. No sharp corners."
+  },
+
+  "tokens": {
+    "color": {
+      "bg": { "canvas": "#060D23", "canvasDeep": "#03081B", "sidebar": "#111739", "sidebarEnd": "#0D152D" },
+      "surface": {
+        "panel": "#121A36",
+        "panelGlass": "rgba(24,32,72,0.62)",
+        "raised": "#182547",
+        "row": "#0C1429",
+        "rowHover": "rgba(99,102,241,0.10)",
+        "input": "#141B37",
+        "overlay": "rgba(5,10,30,0.72)"
+      },
+      "border": {
+        "subtle": "rgba(148,163,255,0.14)",
+        "default": "rgba(148,163,255,0.24)",
+        "strong": "rgba(167,139,250,0.55)",
+        "focus": "#8B7CFF"
+      },
+      "text": { "primary": "#FFFFFF", "secondary": "#C3C8E6", "muted": "#9299BD", "placeholder": "#8289AD", "link": "#A78BFA", "onGradient": "#FFFFFF" },
+      "brand": { "violet": "#8F43E3", "purple": "#A94CFC", "indigo": "#4F38D2", "blue": "#2E73F7", "cyan": "#0BD1F6", "magenta": "#E879F9" },
+      "semantic": {
+        "success": { "fg": "#4ADE80", "bg": "rgba(34,197,94,0.16)" },
+        "warning": { "fg": "#FBBF54", "bg": "rgba(245,158,11,0.18)" },
+        "danger": { "fg": "#FB7185", "bg": "rgba(244,63,94,0.18)" },
+        "info": { "fg": "#60A5FA", "bg": "rgba(59,130,246,0.20)" },
+        "accent": { "fg": "#C084FC", "bg": "rgba(168,85,247,0.22)" }
+      },
+      "chartSeries": ["#8B5CF6", "#22D3EE", "#3B82F6", "#14B8A6", "#94A3C8", "#E879F9"]
+    },
+
+    "gradient": {
+      "primary": "linear-gradient(90deg,#8F43E3 0%,#4F5BF0 55%,#2186D8 100%)",
+      "cta": "linear-gradient(90deg,#A94CFC 0%,#4069F8 50%,#0BD1F6 100%)",
+      "headlineAccent": "linear-gradient(90deg,#D08BFF 0%,#8B7CFF 45%,#35E0FF 100%)",
+      "panel": "linear-gradient(145deg,rgba(40,48,104,0.72) 0%,rgba(16,24,54,0.72) 100%)",
+      "statTint": "linear-gradient(135deg,rgba(var(--tone),0.28) 0%,rgba(18,26,54,0.80) 70%)",
+      "edge": "linear-gradient(135deg,rgba(34,211,238,0.8),rgba(139,92,246,0.35) 45%,rgba(232,121,249,0.6))"
+    },
+
+    "typography": {
+      "fontFamily": { "sans": "'Plus Jakarta Sans','Figtree','Inter',system-ui,sans-serif" },
+      "scale": {
+        "display": { "size": 52, "lineHeight": 1.1, "weight": 700, "tracking": "-0.02em", "use": "Marketing hero headline" },
+        "h1": { "size": 36, "lineHeight": 1.15, "weight": 700, "tracking": "-0.01em", "use": "App page title" },
+        "h2": { "size": 30, "lineHeight": 1.2, "weight": 700, "use": "Hero form or featured panel title" },
+        "metric": { "size": 26, "lineHeight": 1.1, "weight": 700, "use": "Stat values" },
+        "h3": { "size": 17, "lineHeight": 1.3, "weight": 600, "use": "Panel title" },
+        "body": { "size": 14, "lineHeight": 1.5, "weight": 400 },
+        "label": { "size": 13, "lineHeight": 1.4, "weight": 500, "use": "Navigation, form labels, buttons" },
+        "caption": { "size": 12, "lineHeight": 1.4, "weight": 400, "use": "Meta text, table cells" },
+        "eyebrow": { "size": 13, "weight": 600, "transform": "uppercase", "tracking": "0.14em in app, 0.24em on marketing", "color": "brand.violet tint or headlineAccent gradient" }
+      },
+      "rules": [
+        "Highlight one key word or short phrase in a page title with headlineAccent. Never more than one phrase.",
+        "Sentence case for UI text; title case is allowed for page titles.",
+        "Use tabular numerals in tables and metrics."
+      ]
+    },
+
+    "spacing": { "unit": 4, "scale": [4, 8, 12, 16, 20, 24, 32, 40, 48, 64], "panelPadding": 20, "gridGap": 16, "pagePaddingX": 28 },
+    "radius": { "xs": 6, "sm": 8, "md": 10, "lg": 14, "xl": 18, "2xl": 24, "pill": 999 },
+    "borderWidth": { "default": 1, "accentBar": 3 },
+    "shadow": {
+      "panel": "0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)",
+      "glowPrimary": "0 0 24px rgba(139,92,246,0.45)",
+      "glowCyan": "0 0 24px rgba(34,211,238,0.35)",
+      "glowHero": "0 0 60px rgba(99,102,241,0.55)",
+      "focusRing": "0 0 0 3px rgba(139,124,255,0.40)"
+    },
+    "blur": { "glass": 16, "ambient": 90 },
+    "motion": {
+      "duration": { "fast": "120ms", "base": "200ms", "slow": "360ms", "ambient": "8s" },
+      "easing": "cubic-bezier(0.2,0.8,0.2,1)",
+      "rules": ["Hover: lift 2px and strengthen border and glow", "Hero object floats 8px on the ambient loop", "Honor prefers-reduced-motion"]
+    }
+  },
+
+  "background": {
+    "layers": [
+      "Base: bg.canvas",
+      "Two or three large radial glows (violet, blue, cyan) at 20-35% opacity, placed at corners and behind the hero",
+      "Flowing translucent wave ribbons or dotted particle mesh, only at page bottom, sidebar bottom or a top corner",
+      "Sparse 2-4px star particles near hero art"
+    ],
+    "rule": "Keep decoration out from behind tables and body text. App pages use less of it than marketing pages."
+  },
+
+  "layout": {
+    "appShell": {
+      "sidebar": { "width": 208, "position": "fixed left, full height", "order": ["logo (gradient 3D mark + wordmark)", "nav list", "optional divider and settings", "promo card pinned to bottom"] },
+      "topbar": { "height": 64, "content": ["global search (~460px, with shortcut hint chip)", "spacer", "notification icon with dot", "help icon", "avatar + name + role + chevron"] },
+      "content": { "columns": 12, "gap": 16, "paddingX": 28, "flow": "page header, KPI row, controls, primary content" },
+      "pageHeader": { "height": "110-130", "left": ["eyebrow or breadcrumb", "h1", "one-line subtitle"], "center": "optional small 3D hero art", "right": "date range select or 2 compact highlight stats" }
+    },
+    "pageTemplates": {
+      "marketingCapture": "Transparent top nav (logo left, links, outlined gradient pill button right). Two columns about 50/45: left has eyebrow, display headline, subtitle, large 3D hero on a glowing pedestal, and a 3-step icon row split by vertical dividers. Right has a glass form card (radius 2xl, edge gradient border) with label-left fields, a full-width textarea and a full-width CTA.",
+      "dashboard": "Header, 4 stat cards with sparklines, then a row of area chart (6 cols) + donut (3 cols) + activity timeline rail (3 cols, spanning both rows), then a recent-records table (9 cols).",
+      "listView": "Header, 4 compact stat cards, segmented status tabs with count badges + primary add button, filter bar (search, dropdowns, more filters, view toggle), sortable selectable table, pagination.",
+      "kanban": "Header, 4 stat cards, view switcher + filters + add button, 6 equal stage columns, each tinted by stage tone with header (name, count, total), stacked cards and a dashed add button.",
+      "recordDetail": "Breadcrumb header, full-width identity banner (avatar, name, role, status and priority pills, quick actions, then a divided strip of key attributes), then 3 columns about 25/50/25: info cards, tabs with history and notes/scheduling, activity timeline.",
+      "insights": "Header, top row of score ring card, central 3D hero and forecast chart card; middle row of summary card and ranked action list; bottom row of 3 equal analytic cards."
+    },
+    "responsive": {
+      "desktop": ">=1280: layouts as described",
+      "laptop": "1024-1279: sidebar collapses to 72px icons, right rails move below",
+      "tablet": "768-1023: 2-column KPI grid, single column panels",
+      "mobile": "<768: drawer navigation, 1-column layout, tables become stacked cards, kanban scrolls horizontally with snap, decorative 3D art hidden or reduced, form labels move above inputs"
+    }
+  },
+
+  "components": {
+    "panel": { "background": "gradient.panel", "border": "1px border.default", "radius": 14, "padding": 20, "shadow": "shadow.panel", "backdropFilter": "blur(16px)", "header": "icon (18px, violet) + h3, optional caption, right-aligned action or link" },
+    "featurePanel": { "extends": "panel", "radius": 24, "border": "1px gradient.edge", "shadow": "shadow.glowHero at low opacity", "use": "One per page at most" },
+    "statCard": { "height": "84-96", "layout": "44px rounded icon tile left; label, metric and delta stacked; optional sparkline bottom right", "background": "gradient.statTint with one tone per card (violet, blue, cyan, magenta)", "delta": "arrow + signed value in success or danger, plus muted comparison period" },
+    "button": {
+      "height": { "sm": 32, "md": 40, "lg": 48 },
+      "radius": 10,
+      "typography": "label, weight 600",
+      "variants": {
+        "primary": "gradient.primary, white text, glowPrimary",
+        "cta": "gradient.cta, height 48, full width, leading icon and trailing arrow",
+        "secondary": "surface.input, 1px border.default",
+        "outlinePill": "transparent, 1px gradient.edge, radius pill",
+        "ghostLink": "text.link with trailing arrow",
+        "icon": "36x36, surface.input, 1px border.default",
+        "dashedAdd": "transparent, 1px dashed border.default, plus icon"
+      },
+      "states": { "hover": "brightness(1.1) and stronger glow", "active": "scale(0.98)", "focus": "shadow.focusRing", "disabled": "opacity 0.45, no glow", "loading": "spinner replaces leading icon" }
+    },
+    "input": { "height": 40, "radius": 8, "background": "surface.input", "border": "1px border.default", "leadingIcon": "18px muted", "placeholder": "text.placeholder", "focus": "border.focus + focusRing", "error": "border danger.fg + caption message below", "required": "magenta asterisk after label", "variants": ["text", "select with chevron", "textarea (min 80px)", "date", "search with shortcut chip"] },
+    "sidebarNav": { "item": { "height": 38, "radius": 10, "gap": 12, "icon": 18, "color": "text.secondary" }, "active": "gradient.primary fill, white text, 1px border.strong, glowPrimary", "badge": "pill count, right aligned" },
+    "promoCard": { "radius": 14, "border": "1px border.strong", "content": ["floating 3D icon overlapping the top edge", "short bold title", "2-line caption", "primary button"] },
+    "segmentedTabs": { "container": "surface.panel, 1px border.subtle, radius 10, padding 4", "active": "gradient.primary", "countBadge": "pill, translucent white" },
+    "badge": { "height": 24, "radius": "6 or pill", "style": "semantic bg + fg, optional 12px icon", "status": "stage maps to info, accent, warning, success or danger", "priority": "high=danger, medium=warning, low=success or info. Always pair color with a text label." },
+    "table": { "container": "panel with 0 cell-area padding", "header": { "height": 40, "background": "surface.raised", "text": "label", "sortIcon": true }, "row": { "height": 48, "divider": "1px border.subtle", "hover": "surface.rowHover" }, "cells": ["checkbox", "avatar + name over muted secondary line", "small logo tile + organization", "status badge", "priority badge", "right or left aligned value", "assignee avatar + name", "overflow menu"], "pagination": "32px square buttons, active uses gradient.primary" },
+    "kanban": { "column": { "radius": 14, "padding": 8, "border": "1px stage tone 45%", "background": "stage tone 18% fading to surface.row" }, "card": { "radius": 10, "padding": 10, "content": ["colored icon + title + overflow", "muted subtitle", "value, priority badge, owner avatar"] }, "drag": "card rotates -4deg, gains glow; drop target shows 1px dashed cyan outline", "stageTones": ["purple", "cyan", "violet", "blue", "success", "danger"] },
+    "avatar": { "sizes": [24, 32, 40, 88], "shape": "circle", "fallback": "initials on brand tone", "large": "gradient ring with glow" },
+    "timeline": { "rail": "2px violet at 40%", "node": "28px tinted circle with icon, color by event type", "content": "bold title, muted detail, muted timestamp", "footer": "view-all link or outline button" },
+    "listItemAction": { "layout": "icon tile + title and caption + impact badge + chevron", "surface": "surface.raised, radius 10, 8px gap between items" },
+    "attributeStrip": { "layout": "equal items of icon + muted label over value, separated by 1px vertical dividers" },
+    "noteCard": { "surface": "surface.raised", "accent": "3px violet left bar", "footer": "timestamp, author, edit and delete icons" }
+  },
+
+  "dataVisualization": {
+    "sparkline": "2px smooth line with soft glow, no axes",
+    "area": "Smooth 2px lines, vertical gradient fill from 45% to 0% opacity, faint horizontal gridlines, muted 11px axis labels, glowing end point",
+    "donut": "Ring about 22% of radius, total and caption centered, legend on the right with dot, name and percent",
+    "scoreRing": "Thick violet-to-cyan arc on a faint track, large number with out-of-total beneath, verdict pill overlapping the bottom",
+    "horizontalBars": "8px pill bars on faint track, violet-to-cyan gradient, label left, value right",
+    "rules": ["Use chartSeries in order", "Include a legend for multiple series", "Provide tooltips on hover and focus"]
+  },
+
+  "iconography": { "style": "Outline, rounded caps and joins, 1.75px stroke", "library": "lucide", "sizes": [16, 18, 20, 24], "tile": "36-44px rounded square, tone at 20-30% fill with 1px tone border" },
+
+  "heroArt": {
+    "style": "Translucent faceted glass solid (cube or polyhedron) with violet, blue and cyan refraction, 1-2 thin elliptical orbit rings, a few small spheres, optional glowing circular pedestal",
+    "placement": "One per page: large on marketing, small in app headers",
+    "implementation": "Use a transparent PNG/WebP, Spline or Three.js asset. Fall back to a CSS radial glow with an SVG polygon.",
+    "imagePrompt": "Floating translucent glass crystal, iridescent violet-to-cyan refraction, thin neon orbit rings, small glossy spheres, dark navy background, soft bloom, 3D render, no text",
+    "accessibility": "Decorative: aria-hidden or empty alt"
+  },
+
+  "accessibility": {
+    "contrast": "Body text at least 4.5:1, large text and control boundaries at least 3:1",
+    "gradientText": "White text on gradient.cta fails 4.5:1 at the cyan end (about 1.8:1) and slightly at the purple end (about 4.1:1). For strict compliance use linear-gradient(90deg,#9333EA,#3B5BDB,#067A9C) behind text.",
+    "focus": "Visible focusRing on every interactive element",
+    "targets": "Minimum 32px on desktop, 44px on touch",
+    "color": "Never rely on color alone for status or trend"
+  },
+
+  "states": {
+    "loading": "Skeletons in surface.raised with slow violet shimmer",
+    "empty": "Centered icon tile, short title, one line of help, primary button",
+    "error": "Danger-tinted panel with retry button"
+  },
+
+  "avoid": [
+    "Pure black or pure grey surfaces",
+    "Light theme defaults or white cards",
+    "Warm brand colors",
+    "Heavy glow on every element",
+    "Square corners, thick borders or hard drop shadows",
+    "More than one large hero object per screen"
+  ]
+}

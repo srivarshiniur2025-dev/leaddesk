@@ -22,6 +22,15 @@ export const LEAD_SOURCES = [
 
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
+export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
+  website: "Website",
+  referral: "Referral",
+  social_media: "Social Media",
+  email_campaign: "Campaign",
+  event: "Event",
+  other: "Other",
+};
+
 /** Stable values stored in the database. Display text lives in LEAD_BUDGET_LABELS. */
 export const LEAD_BUDGETS = [
   "under_50k",

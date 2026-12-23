@@ -82,7 +82,7 @@ export function OperationsLimitations({ limitations }: { limitations: Limitation
     <section aria-labelledby="remaining-limitations" className="mt-10">
       <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 id="remaining-limitations" className="text-lg font-semibold tracking-[-0.01em] text-ops-ink">
+          <h2 id="remaining-limitations" className="ops-h3 text-ops-ink">
             Remaining limitations
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ops-secondary">
@@ -96,7 +96,7 @@ export function OperationsLimitations({ limitations }: { limitations: Limitation
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-ops-line bg-ops-surface shadow-[0_1px_2px_rgba(23,26,31,0.04)]">
+      <div className="ops-glass overflow-hidden">
         {visible.length === 0 ? (
           <p className="px-6 py-10 text-center text-sm text-ops-secondary">No limitations match these filters.</p>
         ) : (

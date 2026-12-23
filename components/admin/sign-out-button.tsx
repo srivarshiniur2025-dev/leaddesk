@@ -7,7 +7,13 @@ import { logoutAdmin } from "@/lib/api-client/auth";
 import { ADMIN_LOGIN_PATH } from "@/lib/auth/paths";
 import { cn } from "@/lib/utils/cn";
 
-export function SignOutButton({ className }: { className?: string }) {
+export function SignOutButton({
+  className,
+  collapsed = false,
+}: {
+  className?: string;
+  collapsed?: boolean;
+}) {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +43,7 @@ export function SignOutButton({ className }: { className?: string }) {
         loadingText="Signing out…"
       >
         <SignOutIcon className="size-4" />
-        Sign out
+        {collapsed ? <span className="sr-only">Sign out</span> : "Sign out"}
       </Button>
       {error && (
         <p role="alert" className="text-sm text-ops-danger">

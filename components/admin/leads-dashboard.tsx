@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRegisterAdminRefresh } from "@/components/admin/admin-refresh";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
-import { LeadDetailsDialog } from "@/components/admin/lead-details-dialog";
 import { LeadFilters } from "@/components/admin/lead-filters";
 import { LeadsTable } from "@/components/admin/leads-table";
 import { PaginationControls } from "@/components/admin/pagination-controls";
@@ -14,17 +15,22 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ArrowPathIcon, InboxIcon, SpinnerIcon, XMarkIcon } from "@/components/ui/icons";
 import { buildLeadListUrl, fetchLeads, updateLeadStatus } from "@/lib/api-client/admin-leads";
-import { ADMIN_LOGIN_PATH } from "@/lib/auth/paths";
+import { ADMIN_HOME_PATH, ADMIN_LOGIN_PATH } from "@/lib/auth/paths";
 import { cn } from "@/lib/utils/cn";
-import { DEFAULT_LEADS_PAGE_SIZE, type LeadListQuery } from "@/lib/validation/lead-query.schema";
 import {
+  DEFAULT_LEADS_PAGE_SIZE,
+  leadListQuerySchema,
+  type LeadListQuery,
+} from "@/lib/validation/lead-query.schema";
+import {
+  LEAD_BUDGETS,
   LEAD_STATUS_LABELS,
+  LEAD_STATUSES,
   type LeadBudget,
   type LeadListItem,
   type LeadStatus,
 } from "@/types/lead";
 
-// Long enough to skip requests for every keystroke, short enough to feel instant.
 const SEARCH_DEBOUNCE_MS = 350;
 
 interface Notice {
@@ -38,46 +44,93 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
   return copy;
 }
 
+function readBudget(value: string | null): LeadBudget | "" {
+  return value && (LEAD_BUDGETS as readonly string[]).includes(value) ? (value as LeadBudget) : "";
+}
+
+function readStatus(value: string | null): LeadStatus | "" {
+  return value && (LEAD_STATUSES as readonly string[]).includes(value) ? (value as LeadStatus) : "";
+}
+
+function buildLeadsQueryString({
+  search,
+  budget,
+  status,
+  page,
+}: {
+  search: string;
+  budget: LeadBudget | "";
+  status: LeadStatus | "";
+  page: number;
+}): string {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  if (budget) params.set("budget", budget);
+  if (status) params.set("status", status);
+  if (page > 1) params.set("page", String(page));
+  return params.toString();
+}
+
 export function LeadsDashboard() {
-  const [searchInput, setSearchInput] = useState("");
-  const [budget, setBudget] = useState<LeadBudget | "">("");
-  const [status, setStatus] = useState<LeadStatus | "">("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const urlSearch = searchParams.get("search")?.trim() ?? "";
+  const urlBudget = readBudget(searchParams.get("budget"));
+  const urlStatus = readStatus(searchParams.get("status"));
+  const urlPage = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+
+  const [searchInput, setSearchInput] = useState(urlSearch);
+  const [seenUrlSearch, setSeenUrlSearch] = useState(urlSearch);
   const [reloadKey, setReloadKey] = useState(0);
-  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [pendingStatuses, setPendingStatuses] = useState<Record<string, LeadStatus>>({});
   const [notice, setNotice] = useState<Notice | null>(null);
 
+  if (urlSearch !== seenUrlSearch) {
+    setSeenUrlSearch(urlSearch);
+    setSearchInput(urlSearch);
+  }
+
   const search = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
 
-  // The page number remembers which search it belongs to, so a new search
-  // starts on page 1 without an extra request for the old search's page 1.
-  const [pageState, setPageState] = useState({ page: 1, search: "" });
-  const page = pageState.search === search ? pageState.page : 1;
-  const goToPage = (nextPage: number) => setPageState({ page: nextPage, search });
+  const replaceQuery = useCallback(
+    (next: { search: string; budget: LeadBudget | ""; status: LeadStatus | ""; page: number }) => {
+      const query = buildLeadsQueryString(next);
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router],
+  );
 
-  const query = useMemo<LeadListQuery>(
-    () => ({
+  useEffect(() => {
+    // Wait until debounce matches the input. A URL change resets the input
+    // immediately, but the previous debounced search can still be stale.
+    if (searchInput.trim() !== search) return;
+    if (search !== urlSearch) {
+      replaceQuery({ search, budget: urlBudget, status: urlStatus, page: 1 });
+    }
+  }, [search, searchInput, urlSearch, urlBudget, urlStatus, replaceQuery]);
+
+  const query = useMemo<LeadListQuery>(() => {
+    const parsed = leadListQuerySchema.safeParse({
       search: search || undefined,
-      budget: budget || undefined,
-      status: status || undefined,
-      page,
-      limit: DEFAULT_LEADS_PAGE_SIZE,
-    }),
-    [search, budget, status, page],
-  );
-  const load = useCallback(
-    (signal: AbortSignal) => fetchLeads(query, signal),
-    [query],
-  );
+      budget: urlBudget || undefined,
+      status: urlStatus || undefined,
+      page: String(urlPage),
+      limit: String(DEFAULT_LEADS_PAGE_SIZE),
+    });
+    return parsed.success
+      ? parsed.data
+      : { page: 1, limit: DEFAULT_LEADS_PAGE_SIZE };
+  }, [search, urlBudget, urlStatus, urlPage]);
+
+  const load = useCallback((signal: AbortSignal) => fetchLeads(query, signal), [query]);
   const { data, latestData, error, isLoading } = useApiResource(
     `${buildLeadListUrl(query)}#${reloadKey}`,
     load,
   );
-  // Keep the previous results on screen (dimmed) while the next ones load.
   const list = data ?? latestData;
 
-  // Statuses confirmed by the API but not yet reflected in a reloaded list.
-  // They're dropped as soon as fresh list data arrives.
   const [savedStatuses, setSavedStatuses] = useState<{
     forList: typeof latestData;
     statuses: Record<string, LeadStatus>;
@@ -87,22 +140,33 @@ export function LeadsDashboard() {
   }
   const displayStatuses = { ...savedStatuses.statuses, ...pendingStatuses };
 
-  // A status change can empty the last page (e.g. while filtering by status).
-  if (data && page > data.pagination.totalPages) {
-    goToPage(data.pagination.totalPages);
-  }
+  useEffect(() => {
+    if (data && urlPage > data.pagination.totalPages) {
+      replaceQuery({
+        search,
+        budget: urlBudget,
+        status: urlStatus,
+        page: data.pagination.totalPages,
+      });
+    }
+  }, [data, urlPage, search, urlBudget, urlStatus, replaceQuery]);
 
-  const hasFilters = search !== "" || budget !== "" || status !== "";
+  const hasFilters = search !== "" || urlBudget !== "" || urlStatus !== "";
+  const detailQuery = buildLeadsQueryString({
+    search,
+    budget: urlBudget,
+    status: urlStatus,
+    page: urlPage,
+  });
 
-  function reload() {
+  const reload = useCallback(() => {
     setReloadKey((key) => key + 1);
-  }
+  }, []);
+  useRegisterAdminRefresh(reload);
 
   function clearFilters() {
     setSearchInput("");
-    setBudget("");
-    setStatus("");
-    setPageState({ page: 1, search: "" });
+    replaceQuery({ search: "", budget: "", status: "", page: 1 });
   }
 
   async function handleStatusChange(
@@ -136,7 +200,6 @@ export function LeadsDashboard() {
         ? `${lead.name} is now marked as ${label}.`
         : `${lead.name} was already marked as ${label}.`,
     });
-    // Counts, filters and ordering may all have changed, so ask the server again.
     reload();
   }
 
@@ -144,13 +207,21 @@ export function LeadsDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ops-muted">Workspace / Leads</p>
-          <h1 className="mt-2 text-[32px] font-semibold leading-tight tracking-[-0.02em] text-ops-ink">Leads</h1>
-          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ops-secondary">
+          <p className="ops-eyebrow">Workspace</p>
+          <h1 className="ops-h1 mt-2 text-ops-ink">
+            Manage & Grow Your <span className="ops-heading-gradient">Leads</span>
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ops-secondary">
             Track every enquiry from your website and keep its status up to date.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
+          <Link
+            href={ADMIN_HOME_PATH}
+            className="inline-flex min-h-11 items-center rounded-[10px] border border-ops-line px-3.5 text-sm font-semibold text-ops-ink hover:bg-ops-alt"
+          >
+            Overview
+          </Link>
           <Button variant="secondary" onClick={reload} disabled={isLoading}>
             <ArrowPathIcon className={cn("size-4", isLoading && "motion-safe:animate-spin")} />
             Refresh
@@ -177,11 +248,11 @@ export function LeadsDashboard() {
 
       <section
         aria-labelledby="leads-heading"
-        className="rounded-xl border border-ops-line bg-ops-surface shadow-[0_1px_2px_rgba(23,26,31,0.04)]"
+        className="ops-glass overflow-hidden"
       >
         <div className="space-y-4 border-b border-ops-line p-4 sm:p-5">
           <div className="flex items-center gap-2">
-            <h2 id="leads-heading" className="text-lg font-semibold tracking-[-0.01em] text-ops-ink">
+            <h2 id="leads-heading" className="ops-h3 text-ops-ink">
               All leads
             </h2>
             {isLoading && list && (
@@ -193,22 +264,21 @@ export function LeadsDashboard() {
           </div>
           <LeadFilters
             search={searchInput}
-            onSearchChange={setSearchInput}
-            budget={budget}
-            onBudgetChange={(value) => {
-              setBudget(value);
-              goToPage(1);
+            onSearchChange={(value) => {
+              setSearchInput(value);
             }}
-            status={status}
+            budget={urlBudget}
+            onBudgetChange={(value) => {
+              replaceQuery({ search: searchInput.trim(), budget: value, status: urlStatus, page: 1 });
+            }}
+            status={urlStatus}
             onStatusChange={(value) => {
-              setStatus(value);
-              goToPage(1);
+              replaceQuery({ search: searchInput.trim(), budget: urlBudget, status: value, page: 1 });
             }}
             onClear={clearFilters}
           />
         </div>
 
-        {/* Announces outcomes to screen readers; always mounted so changes are read out. */}
         <div role="status" aria-live="polite">
           {notice && (
             <div
@@ -224,7 +294,7 @@ export function LeadsDashboard() {
                 type="button"
                 onClick={() => setNotice(null)}
                 aria-label="Dismiss message"
-                className="cursor-pointer rounded p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ops-accent"
+                className="cursor-pointer rounded p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-ops-focus"
               >
                 <XMarkIcon className="size-4" />
               </button>
@@ -253,8 +323,8 @@ export function LeadsDashboard() {
             <LeadsTable
               leads={list.leads}
               pendingStatuses={displayStatuses}
+              detailQuery={detailQuery}
               onStatusChange={handleStatusChange}
-              onView={setSelectedLeadId}
             />
           </div>
         )}
@@ -262,19 +332,13 @@ export function LeadsDashboard() {
         {list && list.pagination.total > 0 && !(error && !isLoading) && (
           <PaginationControls
             pagination={list.pagination}
-            onPageChange={goToPage}
+            onPageChange={(nextPage) =>
+              replaceQuery({ search, budget: urlBudget, status: urlStatus, page: nextPage })
+            }
             disabled={isLoading}
           />
         )}
       </section>
-
-      <LeadDetailsDialog
-        leadId={selectedLeadId}
-        reloadKey={reloadKey}
-        pendingStatus={selectedLeadId ? pendingStatuses[selectedLeadId] : undefined}
-        onStatusChange={handleStatusChange}
-        onClose={() => setSelectedLeadId(null)}
-      />
     </div>
   );
 }
@@ -296,7 +360,7 @@ function EmptyState({
           <h3 className="mt-4 text-sm font-semibold text-ops-ink">No leads match your filters</h3>
           <p className="mt-1 text-sm text-ops-secondary">Try a different search or clear the filters.</p>
           <Button variant="secondary" className="mt-4" onClick={onClearFilters}>
-            Clear filters
+            Clear Filters
           </Button>
         </>
       ) : (

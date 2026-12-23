@@ -25,7 +25,7 @@ import type { HealthCheckReport, JobRun, OperationsOverview } from "@/types/oper
 function SectionHeading({ id, title, description }: { id: string; title: string; description: string }) {
   return (
     <div className="mb-4">
-      <h2 id={id} className="text-lg font-semibold tracking-[-0.01em] text-ops-ink">
+      <h2 id={id} className="ops-h3 text-ops-ink">
         {title}
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-ops-secondary">{description}</p>
@@ -36,7 +36,7 @@ function SectionHeading({ id, title, description }: { id: string; title: string;
 function Panel({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("rounded-xl border border-ops-line bg-ops-surface shadow-[0_1px_2px_rgba(23,26,31,0.04)]", className)}
+      className={cn("ops-glass", className)}
       {...props}
     />
   );
@@ -176,7 +176,7 @@ function HealthCheckResults({ report }: { report: HealthCheckReport }) {
     <Panel className="mt-6 p-5 sm:p-6" aria-live="polite">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-ops-ink">Health check results</h2>
+          <h2 className="ops-h3 text-ops-ink">Health check results</h2>
           <p className="mt-1 text-sm text-ops-secondary">
             Run {formatIst(report.checkedAt)} in {ENVIRONMENT_LABELS[report.environment]}, took{" "}
             <span className="tabular-nums">{report.durationMs} ms</span>. Read-only: nothing was changed.
@@ -265,8 +265,8 @@ export function OperationsDashboard() {
         </div>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ops-muted">System / Operations</p>
-            <h1 className="mt-2 text-[32px] font-semibold leading-tight tracking-[-0.02em] text-ops-ink">
+            <p className="ops-eyebrow">System / Operations</p>
+            <h1 className="ops-h1 mt-2 text-ops-ink">
               Operations health
             </h1>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ops-secondary">
@@ -319,7 +319,7 @@ export function OperationsDashboard() {
           <>
             <section aria-label="Status summary" className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {summaryCards(overview).map((card) => (
-                <Panel key={card.title} className="flex flex-col p-5 transition-colors duration-150 hover:border-[#d6d3cc]">
+                  <Panel key={card.title} className="flex flex-col p-5 transition-colors duration-150 hover:border-ops-accent/40">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium uppercase tracking-[0.08em] text-ops-muted">{card.title}</p>
                     <card.icon className="size-[18px] text-ops-muted" />

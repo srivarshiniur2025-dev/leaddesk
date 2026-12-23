@@ -1,6 +1,6 @@
 import { requestJson, type ApiDataResult } from "@/lib/api-client/request";
 import type { HealthCheckReport, OperationsOverview, ReadinessState } from "@/types/operations";
-import type { WebhookJob } from "@/types/webhook";
+import type { WebhookJob, WebhookJobCounts, WebhookJobStatus } from "@/types/webhook";
 
 export const OPERATIONS_ENDPOINT = "/api/operations";
 
@@ -39,6 +39,19 @@ export function recordReadiness(
     body: note.trim() ? { state, note } : { state },
     messageForStatus,
   });
+}
+
+export function fetchWebhookJobs(
+  options: { status?: WebhookJobStatus; limit?: number } = {},
+  signal?: AbortSignal,
+): Promise<ApiDataResult<{ jobs: WebhookJob[]; counts: WebhookJobCounts }>> {
+  const params = new URLSearchParams();
+  if (options.status) params.set("status", options.status);
+  params.set("limit", String(options.limit ?? 100));
+  return requestJson<{ jobs: WebhookJob[]; counts: WebhookJobCounts }>(
+    `/api/webhook-jobs?${params.toString()}`,
+    { signal, messageForStatus },
+  );
 }
 
 export function retryWebhookJob(id: string): Promise<ApiDataResult<{ job: WebhookJob }>> {

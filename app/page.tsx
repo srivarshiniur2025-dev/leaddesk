@@ -1,94 +1,122 @@
 import type { Metadata } from "next";
 import { LeadEnquiryForm } from "@/components/leads/lead-enquiry-form";
-import { Logo } from "@/components/ui/logo";
+import { PublicFooter } from "@/components/public/public-footer";
+import { PublicHeader } from "@/components/public/public-header";
+import { AmbientBackground, GlassCube } from "@/components/ui/ambient-background";
+import { MagnifyingGlassIcon, PhoneIcon, SparklesIcon } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
-  title: "Send an enquiry | LeadDesk",
+  title: "LeadDesk",
   description:
     "Tell us about your project and budget, and our team will get back to you.",
 };
 
 const NEXT_STEPS = [
   {
-    title: "We review your enquiry",
+    title: "We review your requirements",
     description: "Your requirements and budget go straight to our team.",
+    Icon: MagnifyingGlassIcon,
   },
   {
-    title: "We get in touch",
-    description:
-      "Someone from our team contacts you by email or phone to understand your needs.",
+    title: "We connect with you",
+    description: "Someone from our team contacts you by email or phone to understand your needs.",
+    Icon: PhoneIcon,
   },
   {
-    title: "You receive a clear proposal",
+    title: "You receive a tailored proposal",
     description: "We share scope, timeline and cost so you can decide with confidence.",
+    Icon: SparklesIcon,
   },
 ];
 
 export default function EnquiryPage() {
   return (
-    <div className="flex flex-1 flex-col bg-ops-canvas text-ops-ink">
-      <header className="border-b border-ops-line bg-ops-surface">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6 lg:px-8">
-          <Logo />
-        </div>
-      </header>
+    <div className="relative flex flex-1 flex-col overflow-x-hidden bg-ops-canvas text-ops-ink">
+      <AmbientBackground />
+      <PublicHeader />
 
-      <main className="ops-enter mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-5 lg:gap-16 lg:px-8 lg:py-16">
-        <section className="lg:col-span-2">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ops-muted">Get in touch</p>
-          <h1 className="mt-2 text-[32px] font-semibold leading-tight tracking-[-0.02em] text-balance text-ops-ink sm:text-4xl">
-            Tell us about your project
-          </h1>
-          <p className="mt-4 max-w-md text-[15px] leading-[1.6] text-ops-secondary">
-            Share a few details about your business and budget. We&apos;ll use
-            them to understand your needs and respond with the right next step.
-          </p>
+      <main className="relative z-10 flex-1">
+        <section className="ops-enter mx-auto grid w-full max-w-[1440px] items-center gap-10 px-4 py-10 sm:px-7 lg:grid-cols-[0.5fr_0.45fr] lg:gap-12 lg:py-14">
+          <div>
+            <p className="ops-eyebrow-marketing">Your next big idea starts here</p>
+            <h1 className="ops-display mt-5 text-balance">
+              Great ideas deserve
+              <span className="ops-heading-gradient block">great execution.</span>
+            </h1>
+            <p className="mt-4 max-w-md text-sm leading-[1.5] text-ops-secondary">
+              Tell us what you&apos;re building. We&apos;ll help you take the next step.
+            </p>
+            <GlassCube className="mt-6 hidden lg:block" />
+            <ol className="mt-8 grid divide-y divide-ops-line-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              {NEXT_STEPS.map(({ title, Icon }, index) => (
+                <li key={title} className="flex items-center gap-3 py-3 text-sm sm:px-4 sm:first:pl-0 sm:last:pr-0">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-ops-line bg-[#8f43e3]/20 text-[#c084fc]">
+                    <Icon className="size-[18px]" />
+                  </span>
+                  <span>
+                    <span className="sr-only">Step {index + 1}: </span>
+                    {title}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
 
-          <h2 className="mt-10 text-lg font-semibold tracking-[-0.01em] text-ops-ink">
-            What happens next
-          </h2>
-          <ol className="mt-5 space-y-5">
+          <section
+            id="enquiry"
+            aria-labelledby="enquiry-form-heading"
+            className="ops-feature p-6 sm:p-8"
+          >
+            <h2 id="enquiry-form-heading" className="ops-h2">
+              Let&apos;s build together.
+            </h2>
+            <p className="mt-1 mb-6 text-sm text-ops-secondary">Share your project details.</p>
+            <LeadEnquiryForm layout="inline" />
+          </section>
+        </section>
+
+        <section
+          id="how-it-works"
+          className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-4 py-12 sm:px-7"
+        >
+          <h2 className="ops-h2">How it works</h2>
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {NEXT_STEPS.map((step, index) => (
-              <li key={step.title} className="flex gap-4">
-                <span
-                  aria-hidden="true"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-ops-line bg-ops-surface text-sm font-semibold text-ops-accent"
-                >
+              <li key={step.title} className="ops-glass p-5">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-ops-alt text-sm font-semibold text-ops-accent">
                   {index + 1}
                 </span>
-                <div>
-                  <p className="font-medium text-ops-ink">{step.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-ops-secondary">
-                    {step.description}
-                  </p>
-                </div>
+                <p className="ops-h3 mt-4 text-ops-ink">{step.title}</p>
+                <p className="mt-2 text-sm leading-6 text-ops-secondary">{step.description}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section aria-labelledby="enquiry-form-heading" className="lg:col-span-3">
-          <div className="rounded-xl border border-ops-line bg-ops-surface p-6 shadow-[0_1px_2px_rgba(23,26,31,0.04)] sm:p-8">
-            <h2
-              id="enquiry-form-heading"
-              className="text-lg font-semibold tracking-[-0.01em] text-ops-ink"
-            >
-              Send an enquiry
-            </h2>
-            <p className="mt-1 mb-6 text-sm text-ops-secondary">
-              All fields marked <span className="text-ops-danger">*</span> are
-              required.
+        <section
+          id="contact"
+          className="mx-auto w-full max-w-[1440px] scroll-mt-24 px-4 py-12 sm:px-7"
+        >
+          <div className="ops-glass p-6 sm:p-8">
+            <h2 className="ops-h2">Contact</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-ops-secondary">
+              LeadDesk does not publish a separate public phone number or inbox on
+              this site. After you submit the enquiry form, the team uses the email
+              address and phone number you provide to get in touch.
             </p>
-            <LeadEnquiryForm />
+            <a
+              href="#enquiry"
+              className="mt-5 inline-flex min-h-11 items-center rounded-[10px] border border-ops-line bg-ops-input px-4 text-[13px] font-semibold text-ops-ink hover:bg-ops-alt"
+            >
+              Go to the enquiry form
+            </a>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-ops-line bg-ops-surface">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-ops-secondary sm:px-6 lg:px-8">
-          LeadDesk
-        </p>
-      </footer>
+      <div className="relative z-10">
+        <PublicFooter />
+      </div>
     </div>
   );
 }

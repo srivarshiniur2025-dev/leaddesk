@@ -1,0 +1,96 @@
+{
+  "$schemaVersion": "1.0.0",
+  "name": "Immersive Dark SaaS",
+  "purpose": "Reusable visual and interaction specification for a cohesive enterprise web application. Preserve existing functionality and content; apply this system to presentation only.",
+  "designLanguage": {
+    "style": ["futuristic SaaS", "premium dark mode", "immersive 3D", "restrained neon", "glassmorphism", "spatial depth"],
+    "principles": ["Clarity before decoration", "Consistent visual hierarchy", "Layered translucent surfaces", "Luminous accents on dark foundations", "Decorative 3D never obstructs tasks", "One dominant visual focal point per viewport"],
+    "avoid": ["generic flat admin templates", "excessive neon on every element", "low contrast text", "heavy blur behind dense data", "unrelated illustration styles", "constant motion in working areas"]
+  },
+  "tokens": {
+    "colors": {
+      "background": {"canvas": "#080D1E", "deep": "#050817", "sidebar": "#0B1026", "surface": "#111A35", "elevated": "#192344", "input": "#0E162C"},
+      "brand": {"violet": "#8B5CF6", "indigo": "#6366F1", "electricBlue": "#2563EB", "cyan": "#22D3EE", "magenta": "#D946EF", "lavender": "#C4B5FD"},
+      "text": {"primary": "#F8FAFC", "secondary": "#CBD5E1", "muted": "#A0AEC8", "disabled": "#64748B"},
+      "border": {"default": "rgba(148,163,255,0.22)", "subtle": "rgba(148,163,255,0.12)", "active": "#A78BFA", "focus": "#67E8F9"},
+      "semantic": {"success": "#34D399", "warning": "#FBBF24", "error": "#FB7185", "info": "#38BDF8"}
+    },
+    "gradients": {
+      "primary": "linear-gradient(110deg,#A855F7 0%,#6366F1 48%,#06B6D4 100%)",
+      "heading": "linear-gradient(100deg,#E879F9,#A78BFA,#67E8F9)",
+      "surface": "linear-gradient(145deg,rgba(39,49,91,0.82),rgba(10,16,35,0.94))",
+      "ambient": "radial-gradient(ellipse at 80% 10%,rgba(37,99,235,0.18),transparent 55%),radial-gradient(ellipse at 10% 85%,rgba(139,92,246,0.18),transparent 50%)",
+      "edge": "linear-gradient(135deg,rgba(167,139,250,0.65),rgba(34,211,238,0.12))"
+    },
+    "typography": {
+      "headingFamily": "Space Grotesk, Inter, sans-serif", "bodyFamily": "Inter, system-ui, sans-serif", "numericStyle": "tabular-nums",
+      "scalePx": {"display": 56, "pageTitle": 36, "sectionTitle": 24, "cardTitle": 18, "body": 14, "label": 13, "caption": 12, "metric": 32},
+      "weights": {"regular": 400, "medium": 500, "semibold": 600, "bold": 700},
+      "lineHeight": {"heading": 1.15, "body": 1.55}, "headingTracking": "-0.035em", "eyebrowTracking": "0.14em"
+    },
+    "spacingPx": [4,8,12,16,20,24,32,40,48,64,80,96],
+    "radiusPx": {"input": 10, "button": 10, "card": 16, "hero": 24, "modal": 20, "pill": 999},
+    "shadows": {"card": "0 8px 32px rgba(0,0,0,0.24)", "violetGlow": "0 0 24px rgba(139,92,246,0.25)", "cyanGlow": "0 0 24px rgba(34,211,238,0.20)", "inset": "inset 0 1px 0 rgba(255,255,255,0.08)"},
+    "glass": {"blurPx": 16, "surfaceOpacity": 0.85, "borderWidthPx": 1, "denseDataBlurPx": 0},
+    "zIndex": {"ambient": 0, "decoration": 1, "content": 10, "sticky": 20, "dropdown": 40, "modal": 60, "toast": 80}
+  },
+  "layout": {
+    "grid": {"desktopColumns": 12, "tabletColumns": 8, "mobileColumns": 4, "desktopGapPx": 24, "mobileGapPx": 16},
+    "applicationShell": {"sidebarWidthPx": 224, "collapsedSidebarWidthPx": 72, "headerHeightPx": 64, "mainPaddingPx": 24, "sidebarPosition": "sticky", "headerPosition": "sticky", "contentWidth": "fluid", "sidebarStyle": "dark translucent vertical navigation with icon and label", "headerStyle": "quiet horizontal utility bar"},
+    "publicShell": {"maxWidthPx": 1440, "horizontalPaddingPx": 48, "heroColumns": ["visual narrative", "primary interaction"], "heroRatio": "48:52", "alignment": "center vertically", "navigation": "minimal horizontal header"},
+    "patterns": {
+      "overview": {"structure": ["compact hero", "four equal metric cards", "asymmetric analytics grid", "full-width or split data region"], "analyticsColumnRatio": "2:1"},
+      "collection": {"structure": ["page heading and compact decorative visual", "summary metrics", "tabs and primary action", "search and filters", "data table", "pagination"]},
+      "workflowBoard": {"structure": ["heading", "summary strip", "view controls", "horizontal equal-width stage columns"], "columnMinWidthPx": 240, "overflow": "horizontal scroll"},
+      "recordDetail": {"structure": ["breadcrumb", "wide identity summary", "three-region detail workspace"], "columnRatio": "25:50:25", "regions": ["metadata", "primary interactions", "activity history"]},
+      "intelligence": {"structure": ["heading", "three-part visual summary", "two-column explanation and actions", "supporting analytics grid"]},
+      "form": {"structure": ["heading", "supporting text", "grouped labeled controls", "primary action", "feedback"], "fieldGapPx": 16, "maxWidthPx": 640}
+    }
+  },
+  "visualEffects": {
+    "ambientBackground": {"layers": ["midnight base", "large diffuse blue and violet radial glows", "sparse luminous particles", "subtle curved light ribbons", "edge-anchored particle wave mesh"], "pointerEvents": "none", "contentContrastPriority": true, "placement": "corners, hero regions and viewport edges; never directly behind dense text"},
+    "threeDimensional": {"geometry": ["beveled transparent cube", "faceted crystal", "glass sphere", "thin orbital rings", "small satellite spheres"], "material": {"type": "physical glass", "roughness": 0.16, "metalness": 0.08, "transmission": 0.85, "ior": 1.45, "thickness": 0.8}, "lighting": {"key": "cool cyan", "fill": "violet", "rim": "magenta", "environment": "dark studio", "bloom": "localized and restrained"}, "composition": "floating central object with asymmetric orbital paths, perspective and negative space", "heroSize": "clamp(180px,32vw,440px)", "dashboardSize": "clamp(100px,15vw,220px)", "fallback": "static optimized transparent WebP or SVG", "decorativeOnly": true},
+    "glassPanels": {"background": "tokens.gradients.surface", "border": "tokens.colors.border.default", "shadow": "tokens.shadows.card", "highlight": "thin top-edge reflection", "activeState": "localized violet or cyan edge glow", "rule": "Use opaque surfaces for menus and readable dense content"}
+  },
+  "components": {
+    "button": {"heightPx": 44, "paddingInlinePx": 18, "primary": "violet-to-blue-to-cyan gradient, high contrast label, subtle glow", "secondary": "dark glass with thin border", "ghost": "transparent with hover surface", "destructive": "semantic error treatment", "hover": "translateY(-2px) and increased edge glow", "pressed": "scale(0.98)", "disabled": "muted and no glow", "loading": "spinner with stable width"},
+    "input": {"heightPx": 44, "background": "tokens.colors.background.input", "border": "tokens.colors.border.default", "labelPosition": "above", "iconPosition": "optional leading", "focus": "2px cyan or lavender outline", "error": "semantic border plus explicit message", "placeholder": "muted", "textareaMinHeightPx": 112},
+    "navigationItem": {"heightPx": 44, "iconSizePx": 20, "gapPx": 12, "active": "translucent violet gradient with illuminated border", "hover": "subtle tinted surface", "inactive": "muted text with outline icon"},
+    "metricCard": {"paddingPx": 20, "layout": "icon tile, label, large numeric value, optional trend and sparkline", "iconTile": "rounded tinted square", "accent": "one accent per card", "numericAlignment": "tabular"},
+    "table": {"rowHeightPx": 56, "headerHeightPx": 44, "header": "slightly elevated opaque navy", "rowDivider": "subtle 1px border", "hover": "light violet surface tint", "selected": "indigo tinted row", "alignment": "text left, numeric values right", "overflow": "horizontal scroll with accessible headers", "avoid": "glowing individual cells"},
+    "statusPill": {"radiusPx": 999, "paddingPx": [4,10], "background": "semantic color at 12% opacity", "text": "lighter semantic tint", "rule": "include text or icon; never communicate meaning by color alone"},
+    "workflowCard": {"paddingPx": 14, "radiusPx": 12, "layout": "primary identity, secondary metadata, footer with value and assignment", "dragging": "lift, rotate up to 2deg, elevated shadow", "dropTarget": "dashed cyan outline", "keyboardAlternative": true},
+    "tabs": {"style": "compact segmented glass controls", "active": "violet tinted fill and clear label", "indicator": "animated shared layout highlight"},
+    "chart": {"palette": ["#A78BFA", "#22D3EE", "#6366F1", "#38BDF8", "#34D399", "#94A3B8"], "grid": "subtle horizontal lines", "lineWidthPx": 2.5, "areaFill": "gradient fading to transparent", "tooltip": "opaque dark floating surface", "labels": "muted high contrast", "accessibleDataAlternative": true},
+    "timeline": {"structure": "vertical thin connector, circular tinted icons, primary label, secondary description and timestamp", "gapPx": 20},
+    "overlay": {"style": "opaque elevated navy, thin illuminated border, dimmed backdrop", "focusTrap": true, "escapeToClose": true},
+    "feedback": {"toast": "compact glass surface with semantic icon", "empty": "small restrained geometric illustration with action", "loading": "low contrast skeleton shimmer", "success": "short checkmark reveal"},
+    "icons": {"library": "Lucide", "strokeWidth": 1.75, "sizesPx": [16,20,24], "style": "consistent outline geometry; gradient icon tiles only for emphasis"}
+  },
+  "motion": {
+    "easing": {"standard": [0.22,1,0.36,1], "exit": [0.4,0,1,1]},
+    "durationMs": {"micro": 150, "hover": 200, "panel": 300, "page": 450, "hero": 800, "stagger": 60},
+    "entrance": {"initial": {"opacity": 0, "y": 16}, "final": {"opacity": 1, "y": 0}, "sequence": "heading, supporting text, cards, primary workspace", "trigger": "initial mount or first viewport entry"},
+    "ambient": {"float": {"amplitudePx": 12, "periodMs": 6000}, "rotation": {"axis": "y", "periodMs": 24000}, "orbit": {"periodMs": 16000}, "gradientDrift": {"periodMs": 18000}, "particleWave": {"periodMs": 12000}, "pointerParallax": {"maxRotationDeg": 5, "maxTranslationPx": 12, "scope": "decorative hero only"}},
+    "scroll": {"reveal": "fade and rise once when entering viewport", "heroParallax": "decorative layers move at 0.15 to 0.3 of scroll speed", "depth": "foreground geometry may scale from 0.96 to 1.04", "stickyNavigation": true, "scrollHijacking": false, "dashboardRule": "no scroll-linked movement on tables, forms or charts"},
+    "interaction": {"cardHover": "lift 2px on interactive cards only", "focus": "outline transition", "tabSwitch": "shared highlight and content crossfade", "routeTransition": "fade with 8px translation", "dragDrop": "spring-based reordering", "chartEntrance": "draw once, no looping"},
+    "reducedMotion": "Disable continuous rotation, parallax, particle motion, stagger and transforms; retain immediate state changes or brief opacity transitions."
+  },
+  "responsive": {
+    "breakpointsPx": {"sm": 640, "md": 768, "lg": 1024, "xl": 1280, "2xl": 1536},
+    "desktop": "Persistent sidebar, full grid, split hero and optional 3D accents",
+    "tablet": "Collapsed sidebar, two-column metrics, reduced decorative scale, stack secondary regions",
+    "mobile": "Drawer navigation, single-column form and hero, one or two metric columns as space permits, scrollable tables and boards, static or simplified decorative visual",
+    "minimumTouchTargetPx": 44,
+    "rule": "Never shrink desktop layout uniformly; reflow by content priority"
+  },
+  "accessibility": {"target": "WCAG 2.2 AA", "normalTextContrast": 4.5, "largeTextContrast": 3, "nonTextContrast": 3, "keyboardNavigation": true, "visibleFocus": true, "semanticHTML": true, "decorativeAriaHidden": true, "respectReducedMotion": true, "rules": ["Test contrast against final composited backgrounds", "Use real labels and associated errors", "Provide text alternatives for charts", "Do not rely on glow or color alone", "Keep focus order consistent with visual order"]},
+  "performance": {"targetAnimationFps": 60, "maxDevicePixelRatio": 1.5, "lazyLoad3D": true, "pauseOffscreenAnimation": true, "pauseWhenDocumentHidden": true, "preferTransformAndOpacity": true, "avoidAnimatedLayoutProperties": true, "fallbackOnLowPowerDevices": true, "maxConcurrentHeroScenes": 1, "avoidFullScreenPostprocessingOnDashboards": true},
+  "implementation": {
+    "preferredStack": {"framework": "Use existing framework; Next.js or React if greenfield", "styling": "CSS custom properties and existing styling system; Tailwind optional", "components": "existing library or shadcn/ui", "motion": "Motion for React", "threeD": "Three.js and React Three Fiber when appropriate", "charts": "existing chart library or Recharts"},
+    "architecture": ["Centralize tokens as CSS variables", "Build shared primitives before page layouts", "Reuse one application shell and one brand mark", "Isolate decorative canvas from interactive content", "Use semantic token aliases instead of hardcoded page colors", "Keep animation presets reusable", "Use existing data and business logic"],
+    "agentInstructions": ["Inspect the repository and existing routes before changing code", "Treat this JSON as the visual source of truth", "Do not copy example content from reference images", "Do not invent routes, features, statistics or backend behavior", "Preserve authentication, validation, APIs and existing workflows", "Apply the same tokens and component variants across all existing pages", "Prefer subtle 3D decoration in operational screens and richer visuals in public hero regions", "Do not add dependencies without checking existing equivalents", "Verify responsive layout, keyboard navigation, contrast and reduced motion", "Report any deviations or unresolved implementation constraints"],
+    "acceptanceCriteria": ["All pages share a consistent dark palette, typography, spacing and component geometry", "Brand mark and navigation remain consistent across routes", "Decorative elements never overlap interactive controls", "Dense data remains legible without excessive effects", "Animations do not block input or cause layout shift", "Mobile layouts remain usable without page-level horizontal overflow", "Existing functionality remains intact"]
+  },
+  "provenance": {"basis": "Six generated visual reference mockups", "note": "Colors, dimensions, font choices, material properties and motion parameters are inferred design specifications, not exact measured source values. Static images do not establish animation behavior; motion rules are proposed for consistent implementation."}
+}

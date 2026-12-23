@@ -90,7 +90,7 @@ export function ReadinessChecklist({ items, onChanged }: { items: ReadinessItem[
     <section aria-labelledby="readiness" className="mt-10">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="readiness" className="text-lg font-semibold tracking-[-0.01em] text-ops-ink">
+          <h2 id="readiness" className="ops-h3 text-ops-ink">
             Release readiness
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ops-secondary">
@@ -103,7 +103,7 @@ export function ReadinessChecklist({ items, onChanged }: { items: ReadinessItem[
         </p>
       </div>
 
-      <div className="rounded-xl border border-ops-line bg-ops-surface shadow-[0_1px_2px_rgba(23,26,31,0.04)]">
+      <div className="ops-glass">
         <div className="px-5 pt-5 sm:px-6">
           <div
             role="progressbar"

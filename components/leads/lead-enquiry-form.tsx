@@ -1,12 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import { PUBLIC_SUCCESS_PATH } from "@/lib/auth/paths";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/form-controls";
 import { FormField } from "@/components/ui/form-field";
+import {
+  ArrowRightIcon,
+  InboxIcon,
+  PaperPlaneIcon,
+  PhoneIcon,
+  UsersIcon,
+} from "@/components/ui/icons";
 import { submitLeadEnquiry } from "@/lib/api-client/leads";
 import {
   leadEnquirySchema,
@@ -39,7 +48,29 @@ type SubmissionState =
   | { status: "success" }
   | { status: "error"; message: string };
 
-export function LeadEnquiryForm() {
+function IconField({
+  icon,
+  children,
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ops-muted">
+        {icon}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+export function LeadEnquiryForm({
+  layout = "stacked",
+}: {
+  layout?: "stacked" | "inline";
+}) {
+  const router = useRouter();
   const [submission, setSubmission] = useState<SubmissionState>({
     status: "idle",
   });
@@ -53,12 +84,9 @@ export function LeadEnquiryForm() {
   } = useForm<LeadEnquiryFormValues, unknown, LeadEnquiryInput>({
     resolver: zodResolver(leadEnquirySchema),
     defaultValues: DEFAULT_VALUES,
-    // Validate a field when the user leaves it, then re-check on every change.
     mode: "onTouched",
   });
 
-  // Only runs when browser-side validation passes. React Hook Form sets
-  // `isSubmitting` for as long as this promise is pending.
   async function onSubmit(values: LeadEnquiryInput) {
     setSubmission({ status: "idle" });
 
@@ -66,11 +94,10 @@ export function LeadEnquiryForm() {
 
     if (result.ok) {
       reset(DEFAULT_VALUES);
-      setSubmission({ status: "success" });
+      router.push(PUBLIC_SUCCESS_PATH);
       return;
     }
 
-    // Show server-side field errors next to the matching inputs.
     for (const field of VISIBLE_FIELDS) {
       const message = result.fieldErrors?.[field]?.[0];
       if (message) {
@@ -86,42 +113,49 @@ export function LeadEnquiryForm() {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
       aria-busy={isSubmitting}
-      className="space-y-6"
+      className="space-y-4"
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormField id="name" label="Full name" required error={errors.name?.message}>
-          {(control) => (
+      <FormField id="name" label="Full name" required layout={layout} error={errors.name?.message}>
+        {(control) => (
+          <IconField icon={<UsersIcon className="size-4" />}>
             <Input
               {...control}
               {...register("name")}
               type="text"
               autoComplete="name"
-              placeholder="Priya Sharma"
+              placeholder="Your name"
+              className="pl-10"
             />
-          )}
-        </FormField>
+          </IconField>
+        )}
+      </FormField>
 
-        <FormField id="email" label="Email address" required error={errors.email?.message}>
-          {(control) => (
+      <FormField id="email" label="Email address" required layout={layout} error={errors.email?.message}>
+        {(control) => (
+          <IconField icon={<InboxIcon className="size-4" />}>
             <Input
               {...control}
               {...register("email")}
               type="email"
               inputMode="email"
               autoComplete="email"
-              placeholder="priya@company.com"
+              placeholder="you@company.com"
+              className="pl-10"
             />
-          )}
-        </FormField>
+          </IconField>
+        )}
+      </FormField>
 
-        <FormField
-          id="phone"
-          label="Phone number"
-          required
-          hint="10-digit Indian mobile number"
-          error={errors.phone?.message}
-        >
-          {(control) => (
+      <FormField
+        id="phone"
+        label="Phone number"
+        required
+        hint="10-digit Indian mobile number"
+        layout={layout}
+        error={errors.phone?.message}
+      >
+        {(control) => (
+          <IconField icon={<PhoneIcon className="size-4" />}>
             <Input
               {...control}
               {...register("phone")}
@@ -130,69 +164,65 @@ export function LeadEnquiryForm() {
               autoComplete="tel-national"
               maxLength={10}
               placeholder="9876543210"
+              className="pl-10"
             />
-          )}
-        </FormField>
+          </IconField>
+        )}
+      </FormField>
 
-        <FormField id="company" label="Company name" required error={errors.company?.message}>
-          {(control) => (
+      <FormField id="company" label="Company name" required layout={layout} error={errors.company?.message}>
+        {(control) => (
+          <IconField icon={<UsersIcon className="size-4" />}>
             <Input
               {...control}
               {...register("company")}
               type="text"
               autoComplete="organization"
-              placeholder="Acme Pvt. Ltd."
+              placeholder="Your company"
+              className="pl-10"
             />
-          )}
-        </FormField>
+          </IconField>
+        )}
+      </FormField>
 
-        <FormField
-          id="budget"
-          label="Budget"
-          required
-          error={errors.budget?.message}
-          className="sm:col-span-2"
-        >
-          {(control) => (
-            <Select {...control} {...register("budget")}>
-              <option value="" disabled>
-                Select a budget range
+      <FormField id="budget" label="Project budget" required layout={layout} error={errors.budget?.message}>
+        {(control) => (
+          <Select {...control} {...register("budget")}>
+            <option value="" disabled>
+              Select your budget
+            </option>
+            {LEAD_BUDGETS.map((budget) => (
+              <option key={budget} value={budget}>
+                {LEAD_BUDGET_LABELS[budget]}
               </option>
-              {LEAD_BUDGETS.map((budget) => (
-                <option key={budget} value={budget}>
-                  {LEAD_BUDGET_LABELS[budget]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </FormField>
+            ))}
+          </Select>
+        )}
+      </FormField>
 
-        <FormField
-          id="message"
-          label="Message"
-          required
-          hint="Tell us what you need, your timeline and any other useful details."
-          error={errors.message?.message}
-          className="sm:col-span-2"
-        >
-          {(control) => (
-            <Textarea {...control} {...register("message")} rows={5} maxLength={2000} />
-          )}
-        </FormField>
-      </div>
+      <FormField
+        id="message"
+        label="Tell us about your project"
+        required
+        hint="Tell us what you need, your timeline and any other useful details."
+        layout="stacked"
+        error={errors.message?.message}
+      >
+        {(control) => (
+          <Textarea
+            {...control}
+            {...register("message")}
+            rows={5}
+            maxLength={2000}
+            placeholder="Describe your idea, requirements and goals..."
+          />
+        )}
+      </FormField>
 
-      {/* Honeypot: moved off-screen rather than display:none (which some bots
-          skip), hidden from assistive technology and removed from the tab order. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor="website">Website</label>
         <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
       </div>
-
-      {submission.status === "success" && (
-        <Alert variant="success" title="Thank you! Your enquiry has been sent.">
-          Our team will review your requirements and get back to you soon.
-        </Alert>
-      )}
 
       {submission.status === "error" && (
         <Alert variant="error" title="Your enquiry was not sent">
@@ -202,11 +232,14 @@ export function LeadEnquiryForm() {
 
       <Button
         type="submit"
+        variant="cta"
         isLoading={isSubmitting}
         loadingText="Sending enquiry…"
-        className="w-full sm:w-auto"
+        className="w-full"
       >
+        <PaperPlaneIcon className="size-4" />
         Send enquiry
+        {!isSubmitting && <ArrowRightIcon className="size-4" />}
       </Button>
     </form>
   );

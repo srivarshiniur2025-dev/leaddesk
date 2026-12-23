@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { SpinnerIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 
-type ButtonVariant = "primary" | "secondary";
+type ButtonVariant = "primary" | "cta" | "secondary" | "ghost";
 
 interface ButtonProps extends ComponentProps<"button"> {
   variant?: ButtonVariant;
@@ -12,12 +12,21 @@ interface ButtonProps extends ComponentProps<"button"> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: cn(
-    "bg-ops-accent px-5 py-3 text-white shadow-none hover:bg-ops-accent-hover",
-    "disabled:hover:bg-ops-accent",
+    "ops-btn-primary min-h-11 px-5 py-2.5 text-white",
+    "motion-safe:hover:-translate-y-0.5",
+    "disabled:hover:translate-y-0 disabled:shadow-none",
+  ),
+  cta: cn(
+    "ops-btn-cta min-h-12 w-full px-5 py-2.5 text-white",
+    "motion-safe:hover:-translate-y-0.5",
+    "disabled:hover:translate-y-0 disabled:shadow-none",
   ),
   secondary: cn(
-    "border border-ops-line bg-ops-surface px-3.5 py-2 text-ops-ink shadow-none hover:bg-ops-alt",
-    "disabled:hover:bg-ops-surface",
+    "min-h-11 border border-ops-line bg-ops-input px-3.5 py-2 text-ops-ink hover:bg-ops-alt",
+    "disabled:hover:bg-ops-input",
+  ),
+  ghost: cn(
+    "min-h-11 px-3.5 py-2 text-ops-secondary hover:bg-ops-alt hover:text-ops-ink",
   ),
 };
 
@@ -36,10 +45,11 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-semibold",
-        "transition-colors duration-150",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ops-accent",
-        "disabled:cursor-not-allowed disabled:opacity-70",
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] text-[13px] font-semibold",
+        "transition-[transform,background-color,box-shadow,filter] duration-200",
+        "focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgb(139_124_255_/_0.4)]",
+        "disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none",
+        "active:scale-[0.98]",
         variantClasses[variant],
         className,
       )}

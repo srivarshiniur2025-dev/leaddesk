@@ -1,25 +1,24 @@
+import Link from "next/link";
 import { StatusSelect } from "@/components/admin/status-select";
+import { adminLeadPath } from "@/lib/auth/paths";
 import { formatDate, formatPhone } from "@/lib/utils/format";
 import { LEAD_BUDGET_LABELS, type LeadListItem, type LeadStatus } from "@/types/lead";
 
 interface LeadsTableProps {
   leads: LeadListItem[];
-  /** Status being saved for each lead id, shown in place of the stored one until the save finishes. */
   pendingStatuses: Record<string, LeadStatus>;
+  detailQuery?: string;
   onStatusChange: (lead: Pick<LeadListItem, "id" | "name">, status: LeadStatus) => void;
-  onView: (leadId: string) => void;
 }
 
 const headerCell = "px-4 py-3 text-left text-xs font-medium tracking-wide text-ops-secondary uppercase";
 
-export function LeadsTable({ leads, pendingStatuses, onStatusChange, onView }: LeadsTableProps) {
-  // `relative` keeps the absolutely positioned sr-only text inside the scroll
-  // area; without it that text widens the whole page on narrow screens.
+export function LeadsTable({ leads, pendingStatuses, detailQuery, onStatusChange }: LeadsTableProps) {
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full min-w-3xl divide-y divide-ops-line text-sm">
         <caption className="sr-only">Leads, newest first</caption>
-        <thead className="bg-ops-alt">
+        <thead className="ops-table-header">
           <tr>
             <th scope="col" className={headerCell}>Lead</th>
             <th scope="col" className={headerCell}>Phone</th>
@@ -32,12 +31,15 @@ export function LeadsTable({ leads, pendingStatuses, onStatusChange, onView }: L
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-ops-line bg-ops-surface">
+        <tbody className="divide-y divide-ops-line">
           {leads.map((lead) => {
             const pendingStatus = pendingStatuses[lead.id];
+            const href = detailQuery
+              ? `${adminLeadPath(lead.id)}?${detailQuery}`
+              : adminLeadPath(lead.id);
 
             return (
-              <tr key={lead.id} className="transition-colors duration-150 hover:bg-ops-alt">
+              <tr key={lead.id} className="ops-row-hover transition-colors duration-200">
                 <td className="max-w-64 px-4 py-3">
                   <p className="truncate font-medium text-ops-ink">{lead.name}</p>
                   <p className="truncate text-ops-secondary">{lead.email}</p>
@@ -61,13 +63,12 @@ export function LeadsTable({ leads, pendingStatuses, onStatusChange, onView }: L
                   {formatDate(lead.createdAt)}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onView(lead.id)}
-                    className="cursor-pointer rounded-md px-2.5 py-1.5 font-medium text-ops-accent transition-colors duration-150 hover:bg-ops-alt focus-visible:outline-2 focus-visible:outline-ops-accent"
+                  <Link
+                    href={href}
+                    className="inline-flex min-h-11 items-center rounded-md px-2.5 font-medium text-ops-link transition-colors duration-150 hover:bg-ops-alt focus-visible:outline-2 focus-visible:outline-ops-focus"
                   >
-                    View<span className="sr-only"> details for {lead.name}</span>
-                  </button>
+                    View Details<span className="sr-only"> for {lead.name}</span>
+                  </Link>
                 </td>
               </tr>
             );

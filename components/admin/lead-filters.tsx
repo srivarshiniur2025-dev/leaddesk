@@ -87,16 +87,15 @@ export function LeadFilters({
           </Select>
         </div>
 
-        {hasFilters && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="col-span-2 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ops-secondary transition-colors duration-150 hover:bg-ops-alt hover:text-ops-ink focus-visible:outline-2 focus-visible:outline-ops-accent sm:col-span-1"
-          >
-            <XMarkIcon className="size-4" />
-            Clear filters
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onClear}
+          disabled={!hasFilters}
+          className="col-span-2 inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ops-secondary transition-colors duration-150 hover:bg-ops-alt hover:text-ops-ink focus-visible:outline-2 focus-visible:outline-ops-focus disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-1"
+        >
+          <XMarkIcon className="size-4" />
+          Clear Filters
+        </button>
       </div>
     </div>
   );
