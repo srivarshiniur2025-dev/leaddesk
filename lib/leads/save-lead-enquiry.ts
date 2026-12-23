@@ -19,7 +19,8 @@ export interface SaveLeadResult {
  * phone, that lead is updated instead of creating a new one. An email match
  * wins over a phone match, so when the email and the phone belong to two
  * different recent leads, only the email's lead is updated and the two are
- * never merged. An update replaces the contact details and message but keeps
+ * never merged. In that conflict the email-matched lead retains its own phone.
+ * Otherwise an update synchronizes both duplicate keys with the contact details and keeps
  * the lead's status, status history, source and createdAt. A submission that
  * only matches leads older than 24 hours creates a new lead.
  */
@@ -34,14 +35,14 @@ export async function saveLeadEnquiry(
 
     await releaseExpiredDuplicateKeys(leads, enquiry, windowStart);
 
-    const updated =
-      (await updateRecentLead(leads, { "duplicateKeys.email": enquiry.email }, enquiry, now, windowStart)) ||
-      (await updateRecentLead(leads, { "duplicateKeys.phone": enquiry.phone }, enquiry, now, windowStart));
-    if (updated) {
-      return { created: false };
-    }
-
     try {
+      const updated =
+        (await updateRecentLead(leads, { "duplicateKeys.email": enquiry.email }, enquiry, now, windowStart)) ||
+        (await updateRecentLead(leads, { "duplicateKeys.phone": enquiry.phone }, enquiry, now, windowStart));
+      if (updated) {
+        return { created: false };
+      }
+
       await leads.insertOne(newLead(enquiry, now));
       return { created: true };
     } catch (error) {
@@ -81,13 +82,19 @@ async function updateRecentLead(
   windowStart: Date,
 ): Promise<boolean> {
   // The honeypot field (`website`) is deliberately not copied.
+  const target = await leads.findOne({ ...match, createdAt: { $gte: windowStart } });
+  if (!target) return false;
+  const phoneOwner = await leads.findOne({ "duplicateKeys.phone": enquiry.phone, createdAt: { $gte: windowStart } });
+  const phone = phoneOwner && !phoneOwner._id.equals(target._id) ? target.phone : enquiry.phone;
   const result = await leads.updateOne(
-    { ...match, createdAt: { $gte: windowStart } },
+    { _id: target._id, ...match, createdAt: { $gte: windowStart } },
     {
       $set: {
         name: enquiry.name,
         email: enquiry.email,
-        phone: enquiry.phone,
+        phone,
+        "duplicateKeys.email": enquiry.email,
+        "duplicateKeys.phone": phone,
         company: enquiry.company,
         budget: enquiry.budget,
         message: enquiry.message,

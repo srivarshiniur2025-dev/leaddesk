@@ -108,7 +108,7 @@ Every day at 18:30 India time, a scheduled job counts the leads created the prev
 | Scheduled jobs  | Vercel Schedules (Beta), configured in `vercel.json` |
 | Testing         | Vitest 4, mongodb-memory-server (a temporary MongoDB replica set for integration tests) |
 | Code quality    | ESLint 10 (`eslint-config-next`), TypeScript compiler checks |
-| Deployment      | Prepared for Vercel; not deployed yet (see [Deployment](#10-deployment)) |
+| Deployment      | Prepared for Vercel; current revision not verified (see [Deployment](#10-deployment)) |
 
 ---
 
@@ -461,7 +461,7 @@ Implemented in `lib/leads/save-lead-enquiry.ts`:
 
 **Unique indexes** on `duplicateKeys.email` and `duplicateKeys.phone` make this safe when the same enquiry arrives several times at once. Only one insert can succeed; the others are rejected by the index, retry, and update the lead that was just created. A test sends ten identical enquiries at the same moment and checks that exactly one lead exists.
 
-Matching uses the email and phone a lead was **created** with. Leads saved before this rule existed have no `duplicateKeys` and are not matched.
+Matching uses the current duplicate keys, synchronized when contact details change. In an email/phone conflict the email-matched lead retains its own phone. Existing stale keys require reconciliation before deploying against historical data. Leads saved before this rule existed have no `duplicateKeys` and are not matched.
 
 ### Indexes
 
@@ -542,7 +542,7 @@ Tests run with **Vitest** in a Node environment and need no external services:
 
 ### Verified results
 
-Last run on 23 December 2026:
+Historical reported run on 23 December 2026 (before the assignment-completion changes; rerun required):
 
 ```
 Test Files  25 passed (25)
@@ -634,7 +634,7 @@ Secrets are read only through `lib/config/env.ts`, which is server-only. `.env.l
 
 ## 10. Deployment
 
-**LeadDesk has not been deployed yet, so there is no live URL.** The production build has been verified locally with `npm run build`.
+**Production deployment of this revision is not verified.** Candidate deployment URL: https://leaddesk-tau.vercel.app/ (verify before submission). The production build has been verified locally with `npm run build`.
 
 The app is prepared for **Vercel**: it reads the client IP from Vercel's `x-vercel-forwarded-for` header automatically. To deploy:
 
@@ -666,7 +666,7 @@ Points to know before relying on them:
 - **Legacy Cron Jobs.** If Schedules isn't available, use `"crons": [{ "path": "/api/cron/daily", "schedule": "0 13 * * *" }]` instead. Legacy Cron Jobs always use UTC, and `0 13 * * *` is 18:30 IST.
   - On Hobby, legacy Cron Jobs run at most once a day, anywhere within the scheduled hour.
   - A 15-minute webhook schedule then needs a paid plan. Otherwise, retries would wait for the next status change or a manual retry.
-- **Not verified.** The schedules have not run on Vercel yet, because the app hasn't been deployed.
+- **Not verified.** Scheduled execution of this revision has not been verified.
 
 [OPERATIONS.md](OPERATIONS.md) explains the automated tasks, how to find failed webhooks and what to do when a run fails.
 
@@ -717,3 +717,12 @@ The pressure is on reads, as the collection grows by about 18 million leads a ye
 - **Database:** use a dedicated Atlas tier, limit the connection pool per serverless instance, and serve dashboard reads from a secondary.
 - **Side effects:** webhooks already go through a MongoDB outbox. At high volume I would move delivery to a dedicated queue with more workers than a 15-minute schedule allows.
 - **Retention:** archive old leads.
+
+
+## 14. Assignment completion
+
+- [Part 3 — Bug hunt](BUG_HUNT.md)
+- [Parts X1–X3](PART_X.md)
+- [Operations guide](OPERATIONS.md)
+
+ChatGPT assisted with the final static audit, duplicate-key code changes, regression tests, bug-hunt answer and automation proposal. These changes require candidate review and fresh test execution. Production credentials, actual SOP hours and live verification are not supplied by AI.

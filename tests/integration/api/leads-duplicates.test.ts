@@ -183,9 +183,23 @@ describe("POST /api/leads – duplicate detection within 24 hours", () => {
 
       const [asha, ravi] = await storedLeads();
       expect(await storedLeads()).toHaveLength(2);
-      expect(asha).toMatchObject({ name: "Asha Rao", phone: "9123456780", message: "My new number." });
+      expect(asha).toMatchObject({ name: "Asha Rao", phone: enquiry.phone, message: "My new number." });
       expect(ravi).toEqual(raviBefore);
     });
+  });
+
+  it("matches a newly updated phone on the next enquiry", async () => {
+    await submit();
+    await submit({ phone: "9123456780" });
+    await submit({ email: "new@example.com", phone: "9123456780" });
+    expect(await onlyStoredLead()).toMatchObject({ email: "new@example.com", phone: "9123456780" });
+  });
+
+  it("matches a newly updated email on the next enquiry", async () => {
+    await submit();
+    await submit({ email: "new@example.com" });
+    await submit({ email: "new@example.com", phone: "9123456780" });
+    expect(await onlyStoredLead()).toMatchObject({ email: "new@example.com", phone: "9123456780" });
   });
 
   describe("outside the 24-hour window", () => {
